@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Library</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Prompt Library</h1>
+            <p>Save and manage your favorite prompts</p>
+        </header>
+
+        <main>
+            <section class="add-prompt-section">
+                <form id="prompt-form">
+                    <div class="form-group">
+                        <label for="prompt-title">Title</label>
+                        <input type="text" id="prompt-title" placeholder="e.g., Code Review Assistant" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prompt-content">Prompt Content</label>
+                        <textarea id="prompt-content" placeholder="Enter your prompt here..." rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">Save Prompt</button>
+                </form>
+            </section>
+
+            <section class="prompt-list-section">
+                <h2>Saved Prompts</h2>
+                <div id="prompts-container" class="prompts-grid">
+                    <!-- Prompts will be dynamically added here -->
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
