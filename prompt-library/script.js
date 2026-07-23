@@ -4,13 +4,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const contentInput = document.getElementById('prompt-content');
     const promptsContainer = document.getElementById('prompts-container');
 
-    // Load prompts from local storage
-    let prompts = JSON.parse(localStorage.getItem('prompts')) || [];
+    let prompts = JSON.parse(localStorage.getItem('dev_prompts')) || [];
 
-    // Render prompts on initial load
     renderPrompts();
 
-    // Handle form submission
     promptForm.addEventListener('submit', (e) => {
         e.preventDefault();
 
@@ -21,60 +18,43 @@ document.addEventListener('DOMContentLoaded', () => {
             const newPrompt = {
                 id: Date.now().toString(),
                 title: title,
-                content: content,
-                createdAt: new Date().toISOString()
+                content: content
             };
 
-            prompts.unshift(newPrompt); // Add to the beginning of the array
+            prompts.unshift(newPrompt);
             savePrompts();
             renderPrompts();
 
-            // Reset form
             promptForm.reset();
             titleInput.focus();
         }
     });
 
-    // Save prompts to local storage
     function savePrompts() {
-        localStorage.setItem('prompts', JSON.stringify(prompts));
+        localStorage.setItem('dev_prompts', JSON.stringify(prompts));
     }
 
-    // Delete a prompt
     window.deletePrompt = (id) => {
         prompts = prompts.filter(prompt => prompt.id !== id);
         savePrompts();
         renderPrompts();
     };
 
-    // Copy prompt content to clipboard
-    window.copyPrompt = (id) => {
-        const prompt = prompts.find(p => p.id === id);
-        if (prompt) {
-            navigator.clipboard.writeText(prompt.content).then(() => {
-                // Find the button and show visual feedback
-                const btn = document.querySelector(`button[data-copy-id="${id}"]`);
-                if (btn) {
-                    const originalText = btn.textContent;
-                    btn.textContent = 'Copied!';
-                    setTimeout(() => {
-                        btn.textContent = originalText;
-                    }, 2000);
-                }
-            }).catch(err => {
-                console.error('Failed to copy text: ', err);
-            });
+    function getPreview(text, wordLimit = 12) {
+        const words = text.split(/\s+/);
+        if (words.length > wordLimit) {
+            return words.slice(0, wordLimit).join(' ') + '...';
         }
-    };
+        return text;
+    }
 
-    // Render all prompts to the DOM
     function renderPrompts() {
         promptsContainer.innerHTML = '';
 
         if (prompts.length === 0) {
             promptsContainer.innerHTML = `
                 <div class="empty-state">
-                    <p>No prompts saved yet. Create your first prompt above!</p>
+                    // No prompts found
                 </div>
             `;
             return;
@@ -84,11 +64,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const card = document.createElement('div');
             card.className = 'prompt-card';
             
+            const preview = getPreview(prompt.content, 12);
+            
             card.innerHTML = `
                 <div class="prompt-title">${escapeHTML(prompt.title)}</div>
-                <div class="prompt-content">${escapeHTML(prompt.content)}</div>
+                <div class="prompt-preview">${escapeHTML(preview)}</div>
                 <div class="card-actions">
-                    <button class="btn-copy" data-copy-id="${prompt.id}" onclick="copyPrompt('${prompt.id}')">Copy</button>
                     <button class="btn-delete" onclick="deletePrompt('${prompt.id}')">Delete</button>
                 </div>
             `;
@@ -97,7 +78,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Helper to prevent XSS
     function escapeHTML(str) {
         return str.replace(/[&<>'"]/g, 
             tag => ({
