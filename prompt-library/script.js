@@ -18,7 +18,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const newPrompt = {
                 id: Date.now().toString(),
                 title: title,
-                content: content
+                content: content,
+                rating: 0
             };
 
             prompts.unshift(newPrompt);
@@ -38,6 +39,35 @@ document.addEventListener('DOMContentLoaded', () => {
         prompts = prompts.filter(prompt => prompt.id !== id);
         savePrompts();
         renderPrompts();
+    };
+
+    window.setRating = (id, rating) => {
+        const prompt = prompts.find(p => p.id === id);
+        if (prompt) {
+            prompt.rating = prompt.rating === rating ? 0 : rating;
+            savePrompts();
+            renderPrompts();
+        }
+    };
+
+    window.highlightStars = (promptId, rating) => {
+        const container = document.getElementById(`rating-${promptId}`);
+        if (!container) return;
+        const stars = container.querySelectorAll('.star');
+        stars.forEach((star, index) => {
+            if (index < rating) {
+                star.classList.add('hover-filled');
+            } else {
+                star.classList.remove('hover-filled');
+            }
+        });
+    };
+
+    window.resetStars = (promptId) => {
+        const container = document.getElementById(`rating-${promptId}`);
+        if (!container) return;
+        const stars = container.querySelectorAll('.star');
+        stars.forEach(star => star.classList.remove('hover-filled'));
     };
 
     function getPreview(text, wordLimit = 12) {
@@ -65,9 +95,20 @@ document.addEventListener('DOMContentLoaded', () => {
             card.className = 'prompt-card';
             
             const preview = getPreview(prompt.content, 12);
+            const currentRating = prompt.rating || 0;
+            
+            let starsHTML = `<div class="prompt-rating" id="rating-${prompt.id}" onmouseout="resetStars('${prompt.id}')">`;
+            for (let i = 1; i <= 5; i++) {
+                const filledClass = i <= currentRating ? 'filled' : '';
+                starsHTML += `<span class="star ${filledClass}" 
+                                    onclick="setRating('${prompt.id}', ${i})"
+                                    onmouseover="highlightStars('${prompt.id}', ${i})">★</span>`;
+            }
+            starsHTML += `</div>`;
             
             card.innerHTML = `
                 <div class="prompt-title">${escapeHTML(prompt.title)}</div>
+                ${starsHTML}
                 <div class="prompt-preview">${escapeHTML(preview)}</div>
                 <div class="card-actions">
                     <button class="btn-delete" onclick="deletePrompt('${prompt.id}')">Delete</button>

@@ -172,3 +172,31 @@ input:focus, textarea:focus {
     border: 1px dashed var(--border-color);
     border-radius: 8px;
 }
+
+/* Rating Component */
+.prompt-rating {
+    display: flex;
+    gap: 0.2rem;
+    margin-bottom: 0.75rem;
+}
+
+.star {
+    cursor: pointer;
+    font-size: 1.25rem;
+    color: #484f58;
+    user-select: none;
+    transition: color 0.15s ease, transform 0.1s ease;
+    line-height: 1;
+}
+
+.star.filled {
+    color: #e3b341;
+}
+
+.star.hover-filled {
+    color: #f0c869;
+}
+
+.star:active {
+    transform: scale(0.85);
+}
