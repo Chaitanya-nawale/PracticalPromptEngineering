@@ -19,7 +19,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 id: Date.now().toString(),
                 title: title,
                 content: content,
-                rating: 0
+                rating: 0,
+                note: ''
             };
 
             prompts.unshift(newPrompt);
@@ -70,6 +71,34 @@ document.addEventListener('DOMContentLoaded', () => {
         stars.forEach(star => star.classList.remove('hover-filled'));
     };
 
+    window.saveNote = (id) => {
+        const prompt = prompts.find(p => p.id === id);
+        if (prompt) {
+            const noteContent = document.getElementById(`note-${id}`).value;
+            prompt.note = noteContent;
+            savePrompts();
+            const btn = document.getElementById(`save-note-btn-${id}`);
+            const originalText = btn.textContent;
+            btn.textContent = 'Saved!';
+            btn.classList.add('saved');
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.classList.remove('saved');
+            }, 1500);
+        }
+    };
+
+    window.clearNote = (id) => {
+        if(confirm('Are you sure you want to clear this note?')) {
+            const prompt = prompts.find(p => p.id === id);
+            if (prompt) {
+                prompt.note = '';
+                savePrompts();
+                renderPrompts();
+            }
+        }
+    };
+
     function getPreview(text, wordLimit = 12) {
         const words = text.split(/\s+/);
         if (words.length > wordLimit) {
@@ -110,6 +139,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="prompt-title">${escapeHTML(prompt.title)}</div>
                 ${starsHTML}
                 <div class="prompt-preview">${escapeHTML(preview)}</div>
+                
+                <div class="prompt-note-section">
+                    <label for="note-${prompt.id}">Notes:</label>
+                    <textarea id="note-${prompt.id}" class="prompt-note" placeholder="Add a note...">${escapeHTML(prompt.note || '')}</textarea>
+                    <div class="note-actions">
+                        <button id="save-note-btn-${prompt.id}" class="btn-note-save" onclick="saveNote('${prompt.id}')">Save Note</button>
+                        <button class="btn-note-clear" onclick="clearNote('${prompt.id}')">Clear</button>
+                    </div>
+                </div>
+
                 <div class="card-actions">
                     <button class="btn-delete" onclick="deletePrompt('${prompt.id}')">Delete</button>
                 </div>
