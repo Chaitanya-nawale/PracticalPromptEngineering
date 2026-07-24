@@ -10,8 +10,17 @@
 <body>
     <div class="container">
         <header>
-            <h1><span class="punct">&lt;</span>PromptLibrary <span class="punct">/&gt;</span></h1>
-            <p>Developer-themed prompt storage</p>
+            <div class="header-content">
+                <div class="header-titles">
+                    <h1><span class="punct">&lt;</span>PromptLibrary <span class="punct">/&gt;</span></h1>
+                    <p>Developer-themed prompt storage</p>
+                </div>
+                <div class="header-actions">
+                    <button id="btn-export" class="btn-action">Export</button>
+                    <button id="btn-import" class="btn-action">Import</button>
+                    <input type="file" id="file-import" accept=".json" style="display: none;">
+                </div>
+            </div>
         </header>
 
         <main>
