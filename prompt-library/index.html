@@ -22,6 +22,14 @@
                         <input type="text" id="prompt-title" placeholder="System Prompt V1" required>
                     </div>
                     <div class="form-group">
+                        <label for="prompt-model">Model</label>
+                        <input type="text" id="prompt-model" placeholder="Gemini 3.1 Pro" required maxlength="100">
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="prompt-is-code">
+                        <label for="prompt-is-code">Contains Code (affects token estimate)</label>
+                    </div>
+                    <div class="form-group">
                         <label for="prompt-content">Content</label>
                         <textarea id="prompt-content" placeholder="You are an expert developer..." rows="4" required></textarea>
                     </div>
